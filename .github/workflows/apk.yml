@@ -1,0 +1,23 @@
+name: APK bauen
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: unzip -o StreamBox.zip
+      - run: gradle assembleDebug
+        working-directory: streambox
+      - run: cp streambox/app/build/outputs/apk/debug/app-debug.apk StreamBox.apk
+      - run: gh release create "v${{ github.run_number }}" StreamBox.apk --title "StreamBox ${{ github.run_number }}"
+        env:
+          GH_TOKEN: ${{ github.token }}
